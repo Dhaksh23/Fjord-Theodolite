@@ -385,60 +385,167 @@
   }
 
   function drawFjordScene(time) {
-    // Sky gradient
+    // Arctic twilight sky gradient
     const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-    sky.addColorStop(0, "#0b192c");
-    sky.addColorStop(0.55, "#1e3a5f");
-    sky.addColorStop(1, "#5c83a6");
+    sky.addColorStop(0, "#061121");
+    sky.addColorStop(0.5, "#153252");
+    sky.addColorStop(1, "#6ea1c4");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H * 0.62);
 
-    // Distant snow-capped mountains
-    ctx.fillStyle = "#1c2e45";
+    // Subtle aurora borealis ribbons
+    ctx.save();
+    for (let a = 0; a < 2; a++) {
+      const grad = ctx.createLinearGradient(0, 40 + a * 35, W, 150 + a * 30);
+      grad.addColorStop(0, "rgba(94, 234, 212, 0)");
+      grad.addColorStop(0.35, "rgba(94, 234, 212, 0.08)");
+      grad.addColorStop(0.65, "rgba(56, 189, 248, 0.07)");
+      grad.addColorStop(1, "rgba(94, 234, 212, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 90 + a * 40);
+      for (let x = 0; x <= W; x += 80) {
+        const y = 85 + a * 38 + Math.sin(x * 0.006 + time * 0.4 + a) * 22;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, 180 + a * 30);
+      ctx.lineTo(0, 180 + a * 30);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Distant snowy mountains
+    const peaks = [
+      [0, 440], [160, 230], [310, 340], [490, 250], [640, 195],
+      [810, 320], [950, 245], [1100, 210], [W, 360], [W, 470], [0, 470],
+    ];
+    ctx.fillStyle = "#1a2f4a";
     ctx.beginPath();
-    ctx.moveTo(0, 440);
-    ctx.lineTo(180, 260);
-    ctx.lineTo(360, 350);
-    ctx.lineTo(640, 210);
-    ctx.lineTo(860, 330);
-    ctx.lineTo(1090, 225);
-    ctx.lineTo(W, 380);
-    ctx.lineTo(W, 470);
-    ctx.lineTo(0, 470);
+    peaks.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
     ctx.closePath();
     ctx.fill();
 
-    // Midground fjord cliffs
-    ctx.fillStyle = "#122234";
+    // Snow caps on distant peaks
+    ctx.fillStyle = "#d9ecfa";
+    const snowCaps = [
+      [[160, 230], [115, 295], [155, 285], [205, 300]],
+      [[490, 250], [445, 305], [495, 295], [535, 310]],
+      [[640, 195], [580, 275], [635, 260], [695, 280]],
+      [[1100, 210], [1045, 275], [1095, 265], [1150, 285]],
+    ];
+    for (const cap of snowCaps) {
+      ctx.beginPath();
+      cap.forEach(([cx, cy], i) => (i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy)));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Cascading glaciers
+    const glaciers = [
+      { x1: 310, y1: 340, x2: 430, y2: 472 },
+      { x1: 810, y1: 320, x2: 960, y2: 472 },
+    ];
+    for (const g of glaciers) {
+      const gGrad = ctx.createLinearGradient(g.x1, g.y1, g.x2, g.y2);
+      gGrad.addColorStop(0, "#e0f2fe");
+      gGrad.addColorStop(0.6, "#7dd3fc");
+      gGrad.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = gGrad;
+      ctx.beginPath();
+      ctx.moveTo(g.x1 - 35, g.y1 + 25);
+      ctx.lineTo(g.x1 + 40, g.y1);
+      ctx.lineTo(g.x2 + 65, g.y2);
+      ctx.lineTo(g.x2 - 55, g.y2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glacier crevasse lines
+      ctx.strokeStyle = "rgba(12, 74, 110, 0.35)";
+      ctx.lineWidth = 1.5;
+      for (let c = 1; c <= 4; c++) {
+        const t = c / 5;
+        const cx = g.x1 + (g.x2 - g.x1) * t;
+        const cy = g.y1 + (g.y2 - g.y1) * t;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, cy);
+        ctx.lineTo(cx + 26, cy + 8);
+        ctx.stroke();
+      }
+    }
+
+    // Midground fjord cliffs & deep chasms
+    ctx.fillStyle = "#0e1d30";
     ctx.beginPath();
     ctx.moveTo(0, 480);
-    ctx.lineTo(250, 390);
-    ctx.lineTo(480, 485);
-    ctx.lineTo(820, 470);
-    ctx.lineTo(1040, 360);
+    ctx.lineTo(230, 385);
+    ctx.lineTo(360, 475);
+    ctx.lineTo(490, 485);
+    ctx.lineTo(680, 495);
+    ctx.lineTo(840, 470);
+    ctx.lineTo(1040, 355);
     ctx.lineTo(W, 430);
     ctx.lineTo(W, 510);
     ctx.lineTo(0, 510);
     ctx.closePath();
     ctx.fill();
 
-    // Fjord water
+    // Deep chasm shadows
+    ctx.fillStyle = "#050c17";
+    ctx.beginPath();
+    ctx.moveTo(360, 475);
+    ctx.lineTo(420, 425);
+    ctx.lineTo(490, 485);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(740, 485);
+    ctx.lineTo(815, 420);
+    ctx.lineTo(870, 475);
+    ctx.closePath();
+    ctx.fill();
+
+    // Icy fjord water
     const water = ctx.createLinearGradient(0, 470, 0, H);
-    water.addColorStop(0, "#15324a");
-    water.addColorStop(1, "#081523");
+    water.addColorStop(0, "#12344d");
+    water.addColorStop(0.5, "#0b2236");
+    water.addColorStop(1, "#06111d");
     ctx.fillStyle = water;
     ctx.fillRect(0, 470, W, H - 470);
 
-    // Water shimmer lines
-    ctx.strokeStyle = "rgba(150, 210, 255, 0.14)";
+    // Icy water shimmer lines
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.16)";
     ctx.lineWidth = 1.5;
     for (let i = 0; i < 18; i++) {
       const wy = 490 + i * 15;
-      const wx = ((i * 173 + time * 18) % (W + 120)) - 60;
+      const wx = ((i * 173 + time * 16) % (W + 120)) - 60;
       ctx.beginPath();
       ctx.moveTo(wx, wy);
       ctx.lineTo(wx + 55 + (i % 3) * 20, wy);
       ctx.stroke();
+    }
+
+    // Floating ice platforms / floes
+    const floes = [
+      { x: 165, y: 545, w: 95, h: 16, phase: 0 },
+      { x: 480, y: 615, w: 130, h: 20, phase: 1.4 },
+      { x: 860, y: 575, w: 110, h: 18, phase: 2.7 },
+      { x: 1120, y: 645, w: 140, h: 22, phase: 4.1 },
+    ];
+    for (const floe of floes) {
+      const bob = Math.sin(time * 1.4 + floe.phase) * 2.5;
+      const fy = floe.y + bob;
+      // Submerged ice edge
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.ellipse(floe.x, fy + 4, floe.w * 0.5, floe.h * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Top snow/ice surface
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.ellipse(floe.x, fy, floe.w * 0.48, floe.h * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Draw targets/landmarks
@@ -449,8 +556,8 @@
     // Drifting fog banks
     for (const f of fogBanks) {
       const grad = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.w * 0.5);
-      grad.addColorStop(0, `rgba(210, 230, 248, ${f.alpha})`);
-      grad.addColorStop(1, "rgba(210, 230, 248, 0)");
+      grad.addColorStop(0, `rgba(210, 235, 252, ${f.alpha})`);
+      grad.addColorStop(1, "rgba(210, 235, 252, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.ellipse(f.x, f.y, f.w * 0.5, f.h, 0, 0, Math.PI * 2);
