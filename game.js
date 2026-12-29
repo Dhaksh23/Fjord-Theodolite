@@ -56,6 +56,8 @@
   let targets = [];
   let bridges = [];
   let activeBridgeStart = null;
+  let tempTime = 0;
+  let glacierShift = 0;
   let fogBanks = [];
   let particles = [];
   let floatingTexts = [];
@@ -424,12 +426,19 @@
     aim.y += (aim.targetY + swayY - aim.y) * Math.min(1, dt * 14);
     aim.zoom += (aim.targetZoom - aim.zoom) * Math.min(1, dt * 10);
 
-    // Update moving targets
+    // Temperature cycle: expansion and contraction phases shifting glacier platforms & targets
+    tempTime += dt;
+    glacierShift = Math.sin(tempTime * 0.45) * 12;
+
+    // Update moving targets & thermal shift
     for (const t of targets) {
       t.pulse += dt * 3;
       if (t.moving && !t.surveyed) {
         t.x += t.vx * dt;
         if (t.x < 120 || t.x > W - 120) t.vx *= -1;
+      } else if (!t.surveyed) {
+        const dir = t.baseX < W / 2 ? -1 : 1;
+        t.x = t.baseX + dir * glacierShift;
       }
     }
 
@@ -654,9 +663,9 @@
       ctx.fill();
     };
 
-    // Left glacier platform (stationed with theodolite) & Right glacier platform
-    drawGlacierPlatform(40, 560, 410, 175);
-    drawGlacierPlatform(790, 545, 450, 190);
+    // Left glacier platform (stationed with theodolite) & Right glacier platform (with thermal shift)
+    drawGlacierPlatform(40 - glacierShift, 560, 410, 175);
+    drawGlacierPlatform(790 + glacierShift, 545, 450, 190);
 
     // Dangerous chasm/gap warning glow between platforms
     const chasmGrad = ctx.createLinearGradient(450, 545, 450, H);
@@ -1024,6 +1033,20 @@
     if (gameState === STATE.PLAYING) {
       drawReticle();
       drawTutorialBanner();
+
+      // Temperature cycle indicator
+      const isExpanding = glacierShift >= 0;
+      const tempC = (-6 + Math.sin(tempTime * 0.45) * 8).toFixed(1);
+      ctx.save();
+      ctx.font = "bold 12px Consolas, monospace";
+      ctx.fillStyle = isExpanding ? "#fbbf24" : "#7dd3fc";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        `THERMAL CYCLE: ${isExpanding ? "EXPANSION" : "CONTRACTION"} (${tempC}°C)`,
+        W - 18,
+        H - 18
+      );
+      ctx.restore();
     }
   }
 
