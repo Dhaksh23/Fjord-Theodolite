@@ -738,6 +738,22 @@
     const cx = W / 2;
     const cy = H / 2;
 
+    // Precision sighting check against unsurveyed targets
+    let nearest = null;
+    let nearestDist = Infinity;
+    for (const t of targets) {
+      if (t.surveyed) continue;
+      const d = Math.hypot(t.x - aim.x, t.y - aim.y);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearest = t;
+      }
+    }
+    const hitRadius = nearest ? nearest.radius + 10 / aim.zoom : 0;
+    const inRange = nearest && nearestDist <= hitRadius;
+    const accuracy = inRange ? Math.max(0, 1 - nearestDist / hitRadius) : 0;
+    const isExact = accuracy > 0.72;
+
     // Optical scope vignette when zoomed
     if (aim.zoom > 1.05) {
       const scopeR = Math.max(210, 360 - (aim.zoom - 1) * 45);
@@ -747,16 +763,21 @@
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = "rgba(125, 211, 252, 0.45)";
+      ctx.strokeStyle = isExact ? "rgba(94, 234, 212, 0.8)" : "rgba(125, 211, 252, 0.45)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, scopeR, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Crosshair lines
-    ctx.strokeStyle = "rgba(94, 234, 212, 0.85)";
-    ctx.lineWidth = 1.2;
+    // Crosshair lines (color-coded by sighting precision)
+    const reticleColor = isExact
+      ? "#5eead4"
+      : inRange
+        ? "#fbbf24"
+        : "rgba(94, 234, 212, 0.85)";
+    ctx.strokeStyle = reticleColor;
+    ctx.lineWidth = isExact ? 2 : 1.2;
     ctx.beginPath();
     ctx.moveTo(cx - 40, cy);
     ctx.lineTo(cx - 10, cy);
@@ -768,10 +789,28 @@
     ctx.lineTo(cx, cy + 40);
     ctx.stroke();
 
+    // Precision alignment ring when sighting a target
+    if (inRange) {
+      ctx.strokeStyle = reticleColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.font = "bold 11px Consolas, monospace";
+      ctx.fillStyle = reticleColor;
+      ctx.textAlign = "center";
+      ctx.fillText(
+        `${nearest.name.toUpperCase()} • ${isExact ? "EXACT LOCK" : "ALIGNING"}`,
+        cx,
+        cy + 56
+      );
+    }
+
     // Center dot
-    ctx.fillStyle = "#5eead4";
+    ctx.fillStyle = reticleColor;
     ctx.beginPath();
-    ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, isExact ? 3.5 : 2.5, 0, Math.PI * 2);
     ctx.fill();
   }
 
