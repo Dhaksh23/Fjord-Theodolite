@@ -101,21 +101,51 @@
 
   function initSector(sec) {
     sector = sec;
-    timeLeft = Math.max(35, 65 - (sec - 1) * 6);
+    timeLeft = sec === 1 ? 90 : Math.max(35, 65 - (sec - 1) * 6);
     combo = 0;
 
-    // Pick targets for this sector
-    const count = Math.min(4 + sec, LANDMARK_POOL.length);
-    const shuffled = [...LANDMARK_POOL].sort(() => Math.random() - 0.5);
-    targets = shuffled.slice(0, count).map((t, idx) => ({
-      ...t,
-      id: idx,
-      x: t.baseX + (Math.random() * 40 - 20),
-      y: t.baseY + (Math.random() * 14 - 7),
-      vx: t.moving ? (45 + sec * 12) * (Math.random() < 0.5 ? 1 : -1) : 0,
-      surveyed: false,
-      pulse: Math.random() * Math.PI * 2,
-    }));
+    if (sec === 1) {
+      // Level 1: Beginner tutorial with one chasm and two target markers
+      targets = [
+        {
+          name: "West Glacier Anchor",
+          type: "buoy",
+          baseX: 410,
+          baseY: 545,
+          x: 410,
+          y: 545,
+          vx: 0,
+          radius: 28,
+          surveyed: false,
+          pulse: 0,
+        },
+        {
+          name: "East Glacier Anchor",
+          type: "buoy",
+          baseX: 830,
+          baseY: 530,
+          x: 830,
+          y: 530,
+          vx: 0,
+          radius: 28,
+          surveyed: false,
+          pulse: Math.PI,
+        },
+      ];
+    } else {
+      // Pick targets for higher sectors
+      const count = Math.min(4 + sec, LANDMARK_POOL.length);
+      const shuffled = [...LANDMARK_POOL].sort(() => Math.random() - 0.5);
+      targets = shuffled.slice(0, count).map((t, idx) => ({
+        ...t,
+        id: idx,
+        x: t.baseX + (Math.random() * 40 - 20),
+        y: t.baseY + (Math.random() * 14 - 7),
+        vx: t.moving ? (45 + sec * 12) * (Math.random() < 0.5 ? 1 : -1) : 0,
+        surveyed: false,
+        pulse: Math.random() * Math.PI * 2,
+      }));
+    }
     bridges = [];
     activeBridgeStart = null;
 
