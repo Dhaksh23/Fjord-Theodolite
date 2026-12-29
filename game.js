@@ -630,6 +630,23 @@
     const angle = Math.atan2(aim.y - (baseY - 72), aim.x - baseX);
     ctx.save();
     ctx.translate(0, -72);
+
+    // Elevation angle arc indicator
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 28, Math.min(0, angle), Math.max(0, angle));
+    ctx.stroke();
+
+    // Subtle sighting line-of-sight from transit scope
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.22)";
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * 260, Math.sin(angle) * 260);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
     ctx.rotate(angle);
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(-16, -6, 38, 12);
