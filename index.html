@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fjord Theodolite — 2D Surveying Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top-left HUD: Score, Sector, Timer -->
+    <div id="hud-top" class="hud hidden">
+      <div class="hud-card">
+        <span class="label">SECTOR</span>
+        <span id="hud-sector" class="value">1</span>
+      </div>
+      <div class="hud-card">
+        <span class="label">SCORE</span>
+        <span id="hud-score" class="value">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="label">TIME</span>
+        <span id="hud-time" class="value">60s</span>
+      </div>
+      <div class="hud-card">
+        <span class="label">ZOOM</span>
+        <span id="hud-zoom" class="value">1.0x</span>
+      </div>
+      <button id="btn-mute" class="hud-btn" title="Toggle Sound">🔊</button>
+    </div>
+
+    <!-- Right-side Survey Checklist -->
+    <div id="hud-checklist" class="hud hidden">
+      <div class="checklist-title">SURVEY LOG</div>
+      <ul id="target-list"></ul>
+    </div>
+
+    <!-- Bottom-left Theodolite Telemetry -->
+    <div id="hud-telemetry" class="hud hidden">
+      <div>AZIMUTH: <span id="tel-az">000.0°</span></div>
+      <div>ELEVATION: <span id="tel-el">+00.0°</span></div>
+      <div class="hint">Move: Mouse / WASD &nbsp;|&nbsp; Zoom: Scroll / Q,E &nbsp;|&nbsp; Measure: Click / Space</div>
+    </div>
+
+    <!-- Title / Level Complete / Game Over Overlay -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-card">
+        <div class="badge">NORWEGIAN COASTAL SURVEY</div>
+        <h1 id="overlay-title">FJORD THEODOLITE</h1>
+        <p id="overlay-desc">
+          Aim your optical theodolite across the misty fjord. Center the crosshair on each landmark and click (or press Space) to record its bearing before time runs out.
+        </p>
+        <div id="overlay-stats" class="stats hidden"></div>
+        <button id="btn-start" class="primary-btn">START SURVEY</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
