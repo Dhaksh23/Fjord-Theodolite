@@ -960,6 +960,34 @@
     ctx.fill();
   }
 
+  function drawTutorialBanner() {
+    if (sector !== 1 || gameState !== STATE.PLAYING) return;
+    const doneCount = targets.filter((t) => t.surveyed).length;
+    let msg = "";
+    if (doneCount === 0) {
+      msg = "TUTORIAL 1/3 — Rotate scope (Mouse / WASD) to sight West Glacier Anchor, align laser, then Click / Space.";
+    } else if (doneCount === 1) {
+      msg = "TUTORIAL 2/3 — Great! Now sight & lock East Glacier Anchor to build the laser viaduct across the chasm.";
+    } else {
+      msg = "TUTORIAL 3/3 — Laser viaduct constructed! Sector complete.";
+    }
+
+    ctx.save();
+    ctx.fillStyle = "rgba(11, 20, 32, 0.82)";
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 360, 72, 720, 34, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = "600 13px Segoe UI, sans-serif";
+    ctx.fillStyle = "#e0f2fe";
+    ctx.textAlign = "center";
+    ctx.fillText(msg, W / 2, 94);
+    ctx.restore();
+  }
+
   function render(timeSec) {
     ctx.clearRect(0, 0, W, H);
 
@@ -995,6 +1023,7 @@
 
     if (gameState === STATE.PLAYING) {
       drawReticle();
+      drawTutorialBanner();
     }
   }
 
