@@ -54,6 +54,8 @@
 
   const keys = {};
   let targets = [];
+  let bridges = [];
+  let activeBridgeStart = null;
   let fogBanks = [];
   let particles = [];
   let floatingTexts = [];
@@ -114,6 +116,8 @@
       surveyed: false,
       pulse: Math.random() * Math.PI * 2,
     }));
+    bridges = [];
+    activeBridgeStart = null;
 
     // Create drifting fog banks
     fogBanks = Array.from({ length: 4 + sec }, (_, i) => ({
@@ -252,6 +256,18 @@
 
     if (bestTarget && bestDist <= hitRadius) {
       bestTarget.surveyed = true;
+      if (!activeBridgeStart) {
+        activeBridgeStart = bestTarget;
+      } else {
+        bridges.push({
+          x1: activeBridgeStart.x,
+          y1: activeBridgeStart.y,
+          x2: bestTarget.x,
+          y2: bestTarget.y,
+          progress: 0,
+        });
+        activeBridgeStart = bestTarget;
+      }
       combo += 1;
       const accuracy = Math.max(0, 1 - bestDist / hitRadius);
       const isExact = accuracy > 0.72;
@@ -360,6 +376,11 @@
       f.x += f.vx * dt;
       if (f.x > W + f.w) f.x = -f.w;
       if (f.x < -f.w) f.x = W + f.w;
+    }
+
+    // Animate laser viaducts
+    for (const b of bridges) {
+      if (b.progress < 1) b.progress = Math.min(1, b.progress + dt * 2.5);
     }
 
     // Update particles & floating text
@@ -584,6 +605,29 @@
 
     // Theodolite instrument mounted on the left glacier platform
     drawTheodoliteInstrument(215, 552);
+
+    // Draw constructed straight laser viaducts
+    for (const b of bridges) {
+      const ex = b.x1 + (b.x2 - b.x1) * b.progress;
+      const ey = b.y1 + (b.y2 - b.y1) * b.progress;
+      ctx.save();
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 4;
+      ctx.shadowColor = "#2dd4bf";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+
+      // Structural support nodes along the viaduct
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(b.x1, b.y1, 5, 0, Math.PI * 2);
+      ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Draw targets/landmarks
     for (const t of targets) {
