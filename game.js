@@ -548,6 +548,43 @@
       ctx.fill();
     }
 
+    // Two main glacier platforms separated by a dangerous chasm gap
+    const drawGlacierPlatform = (x, y, w, h) => {
+      // Deep ice wall
+      const wallGrad = ctx.createLinearGradient(x, y, x, y + h);
+      wallGrad.addColorStop(0, "#7dd3fc");
+      wallGrad.addColorStop(0.45, "#0284c7");
+      wallGrad.addColorStop(1, "#082f49");
+      ctx.fillStyle = wallGrad;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + w, y);
+      ctx.lineTo(x + w - 18, y + h);
+      ctx.lineTo(x + 12, y + h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow-covered top ledge
+      ctx.fillStyle = "#f0f9ff";
+      ctx.beginPath();
+      ctx.roundRect(x - 4, y - 8, w + 8, 16, 6);
+      ctx.fill();
+    };
+
+    // Left glacier platform (stationed with theodolite) & Right glacier platform
+    drawGlacierPlatform(40, 560, 410, 175);
+    drawGlacierPlatform(790, 545, 450, 190);
+
+    // Dangerous chasm/gap warning glow between platforms
+    const chasmGrad = ctx.createLinearGradient(450, 545, 450, H);
+    chasmGrad.addColorStop(0, "rgba(2, 6, 23, 0.2)");
+    chasmGrad.addColorStop(1, "rgba(2, 6, 23, 0.95)");
+    ctx.fillStyle = chasmGrad;
+    ctx.fillRect(450, 545, 340, H - 545);
+
+    // Theodolite instrument mounted on the left glacier platform
+    drawTheodoliteInstrument(215, 552);
+
     // Draw targets/landmarks
     for (const t of targets) {
       drawLandmark(t, time);
@@ -563,6 +600,48 @@
       ctx.ellipse(f.x, f.y, f.w * 0.5, f.h, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  function drawTheodoliteInstrument(baseX, baseY) {
+    ctx.save();
+    ctx.translate(baseX, baseY);
+
+    // Tripod legs
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -48);
+    ctx.lineTo(-26, 2);
+    ctx.moveTo(0, -48);
+    ctx.lineTo(0, 4);
+    ctx.moveTo(0, -48);
+    ctx.lineTo(26, 2);
+    ctx.stroke();
+
+    // Leveling base plate
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(-14, -54, 28, 7);
+
+    // Yoke / standards
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(-10, -76, 20, 22);
+
+    // Rotating optical telescope barrel tracking aim
+    const angle = Math.atan2(aim.y - (baseY - 72), aim.x - baseX);
+    ctx.save();
+    ctx.translate(0, -72);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(-16, -6, 38, 12);
+    // Objective lens
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(20, -7, 5, 14);
+    // Eyepiece
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(-20, -4, 5, 8);
+    ctx.restore();
+
+    ctx.restore();
   }
 
   function drawLandmark(t, time) {
