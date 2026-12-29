@@ -238,6 +238,26 @@
     btnMute.textContent = muted ? "🔇" : "🔊";
   });
 
+  function verifyLaserBridgeConnection(t1, t2) {
+    const dx = t2.x - t1.x;
+    const dy = t2.y - t1.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10) return { valid: false, angleDeg: 0 };
+
+    const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+    // Sample points along the bridge segment to check for cliff/terrain collision
+    const steps = 12;
+    for (let i = 1; i < steps; i++) {
+      const px = t1.x + (dx * i) / steps;
+      const py = t1.y + (dy * i) / steps;
+      // Check if bridge dips below the glacier platform top ledges into solid ice walls
+      if ((px < 450 && py > 562) || (px > 790 && py > 547)) {
+        return { valid: false, angleDeg };
+      }
+    }
+    return { valid: true, angleDeg };
+  }
+
   function attemptMeasurement() {
     // Check closest unsurveyed target to current aim
     let bestTarget = null;
@@ -259,14 +279,26 @@
       if (!activeBridgeStart) {
         activeBridgeStart = bestTarget;
       } else {
-        bridges.push({
-          x1: activeBridgeStart.x,
-          y1: activeBridgeStart.y,
-          x2: bestTarget.x,
-          y2: bestTarget.y,
-          progress: 0,
-        });
-        activeBridgeStart = bestTarget;
+        const check = verifyLaserBridgeConnection(activeBridgeStart, bestTarget);
+        if (check.valid) {
+          bridges.push({
+            x1: activeBridgeStart.x,
+            y1: activeBridgeStart.y,
+            x2: bestTarget.x,
+            y2: bestTarget.y,
+            progress: 0,
+            angleDeg: check.angleDeg,
+          });
+          activeBridgeStart = bestTarget;
+        } else {
+          floatingTexts.push({
+            x: bestTarget.x,
+            y: bestTarget.y - 42,
+            text: "PATH OBSTRUCTED",
+            color: "#fbbf24",
+            life: 1.0,
+          });
+        }
       }
       combo += 1;
       const accuracy = Math.max(0, 1 - bestDist / hitRadius);
