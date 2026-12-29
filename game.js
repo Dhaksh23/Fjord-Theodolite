@@ -627,31 +627,71 @@
     ctx.fillRect(-10, -76, 20, 22);
 
     // Rotating optical telescope barrel tracking aim
-    const angle = Math.atan2(aim.y - (baseY - 72), aim.x - baseX);
+    const pivotY = baseY - 72;
+    const angle = Math.atan2(aim.y - pivotY, aim.x - baseX);
+    const angleDeg = (-angle * (180 / Math.PI)).toFixed(1);
+
+    // Check alignment with nearest unsurveyed target for laser feedback
+    let nearest = null;
+    let nearestDist = Infinity;
+    for (const t of targets) {
+      if (t.surveyed) continue;
+      const d = Math.hypot(t.x - aim.x, t.y - aim.y);
+      if (d < nearestDist) {
+        nearestDist = d;
+        nearest = t;
+      }
+    }
+    const hitRadius = nearest ? nearest.radius + 10 / aim.zoom : 0;
+    const inRange = nearest && nearestDist <= hitRadius;
+    const isExact = inRange && (1 - nearestDist / hitRadius) > 0.72;
+    const beamColor = isExact ? "#5eead4" : inRange ? "#fbbf24" : "#38bdf8";
+
     ctx.save();
     ctx.translate(0, -72);
 
-    // Elevation angle arc indicator
-    ctx.strokeStyle = "rgba(94, 234, 212, 0.35)";
+    // Elevation angle arc & degree indicator
+    ctx.strokeStyle = isExact ? "rgba(94, 234, 212, 0.75)" : "rgba(94, 234, 212, 0.4)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(0, 0, 28, Math.min(0, angle), Math.max(0, angle));
+    ctx.arc(0, 0, 32, Math.min(0, angle), Math.max(0, angle));
     ctx.stroke();
 
-    // Subtle sighting line-of-sight from transit scope
-    ctx.strokeStyle = "rgba(94, 234, 212, 0.22)";
-    ctx.setLineDash([6, 6]);
+    ctx.font = "bold 11px Consolas, monospace";
+    ctx.fillStyle = beamColor;
+    ctx.textAlign = "left";
+    ctx.fillText(`${angleDeg >= 0 ? "+" : ""}${angleDeg}°`, 36, -6);
+
+    // Visible laser beam projection from objective lens to aim point
+    const beamLen = Math.hypot(aim.x - baseX, aim.y - pivotY);
+    const beamGrad = ctx.createLinearGradient(0, 0, Math.cos(angle) * beamLen, Math.sin(angle) * beamLen);
+    beamGrad.addColorStop(0, beamColor);
+    beamGrad.addColorStop(1, inRange ? beamColor : "rgba(56, 189, 248, 0.15)");
+
+    ctx.save();
+    ctx.strokeStyle = beamGrad;
+    ctx.lineWidth = isExact ? 3 : 2;
+    ctx.shadowColor = beamColor;
+    ctx.shadowBlur = isExact ? 12 : 6;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(angle) * 260, Math.sin(angle) * 260);
+    ctx.moveTo(Math.cos(angle) * 24, Math.sin(angle) * 24);
+    ctx.lineTo(Math.cos(angle) * beamLen, Math.sin(angle) * beamLen);
     ctx.stroke();
-    ctx.setLineDash([]);
+
+    // Laser impact dot when aligned
+    if (inRange) {
+      ctx.fillStyle = beamColor;
+      ctx.beginPath();
+      ctx.arc(Math.cos(angle) * beamLen, Math.sin(angle) * beamLen, isExact ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
     ctx.rotate(angle);
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(-16, -6, 38, 12);
     // Objective lens
-    ctx.fillStyle = "#38bdf8";
+    ctx.fillStyle = beamColor;
     ctx.fillRect(20, -7, 5, 14);
     // Eyepiece
     ctx.fillStyle = "#0f172a";
